@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Скрипт встречи — SIRENы</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --orange: #E8621A;
+  --orange-light: #F5832A;
+  --orange-muted: rgba(232,98,26,0.08);
+  --orange-border: rgba(232,98,26,0.18);
+  --dark: #1A0E07;
+  --brown: #3D1F0A;
+  --bg: #FDFAF7;
+  --bg2: #FAF5EE;
+  --text: #1A0E07;
+  --text-muted: #7A6155;
+  --text-light: #B09080;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* Subtle warm texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.site-wrap { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 0 24px 80px; }
+
+/* ── HEADER ── */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 0 24px;
+  border-bottom: 0.5px solid var(--orange-border);
+}
+.logo-area { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-icon svg { width: 36px; height: 36px; }
+.logo-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  color: var(--dark);
+}
+.header-label {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 52px 0 44px;
+  position: relative;
+}
+.hero-eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 16px;
+}
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--dark);
+  margin-bottom: 16px;
+}
+.hero-title span { color: var(--orange); }
+.hero-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 480px;
+  line-height: 1.75;
+}
+
+/* flame deco top-right */
+.hero-flame {
+  position: absolute;
+  right: -10px;
+  top: 20px;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+/* ── PROGRESS NAV ── */
+.progress-nav {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 40px;
+  flex-wrap: wrap;
+}
+.pn-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--orange-border);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.pn-dot.active { background: var(--orange); transform: scale(1.4); }
+
+/* ── PHASE LABEL ── */
+.phase {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 40px 0 16px;
+}
+.phase-line { flex: 1; height: 0.5px; background: var(--orange-border); }
+.phase-text {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--orange);
+  white-space: nowrap;
+}
+
+/* ── BLOCK ── */
+.block {
+  background: #fff;
+  border: 0.5px solid rgba(232,98,26,0.12);
+  border-radius: 16px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.block:hover { box-shadow: 0 4px 24px rgba(232,98,26,0.06); }
+
+.block-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+.block-head:hover { background: rgba(232,98,26,0.03); }
+
+.step-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--orange-muted);
+  border: 0.5px solid var(--orange-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--orange);
+  flex-shrink: 0;
+}
+.block-title {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--dark);
+  flex: 1;
+  font-family: 'Jost', sans-serif;
+  letter-spacing: 0.01em;
+}
+.tag {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+.tag-call { background: rgba(232,98,26,0.08); color: var(--orange); }
+.tag-meet { background: rgba(58,130,60,0.08); color: #3A823C; }
+.tag-pkg  { background: rgba(80,50,160,0.08); color: #5032A0; }
+.tag-obj  { background: rgba(170,110,0,0.08); color: #AA6E00; }
+
+.chevron {
+  color: var(--text-light);
+  font-size: 13px;
+  transition: transform 0.22s;
+  flex-shrink: 0;
+}
+.chevron.open { transform: rotate(180deg); }
+
+.block-body {
+  display: none;
+  padding: 0 18px 18px;
+  border-top: 0.5px solid rgba(232,98,26,0.08);
+}
+.block-body.open { display: block; }
+
+/* Script lines */
+.sl {
+  background: var(--bg2);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-top: 8px;
+}
+.sl-who {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 5px;
+}
+.sl-text {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.7;
+}
+.sl-text strong { font-weight: 500; color: var(--dark); }
+
+/* Tip */
+.tip {
+  border-left: 2px solid var(--orange);
+  padding-left: 12px;
+  margin-top: 10px;
+}
+.tip p { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.6; }
+
+/* Body paragraphs */
+.bb-p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-top: 10px;
+}
+.bb-p strong { color: var(--dark); font-weight: 500; }
+
+/* ── PACKAGES ── */
+.pkg-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+
+.pkg {
+  border: 0.5px solid rgba(232,98,26,0.15);
+  border-radius: 12px;
+  padding: 14px 16px;
+  position: relative;
+  overflow: hidden;
+}
+.pkg.featured {
+  border-color: var(--orange);
+  border-width: 1px;
+}
+.pkg-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+}
+.pb-start  { background: rgba(232,98,26,0.08); color: var(--orange); }
+.pb-mid    { background: rgba(232,98,26,0.15); color: var(--orange); }
+.pb-vip    { background: rgba(80,50,160,0.08); color: #5032A0; }
+
+.pkg-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--dark);
+  margin-bottom: 3px;
+}
+.pkg-price {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.pkg-price strong { color: var(--orange); font-size: 14px; font-weight: 500; }
+.pkg-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+.pkg-desc strong { color: var(--dark); font-weight: 500; }
+
+/* pkg corner flame */
+.pkg-flame {
+  position: absolute;
+  right: 8px; bottom: 4px;
+  opacity: 0.07;
+  pointer-events: none;
+  font-size: 36px;
+}
+
+/* ── OBJECTIONS ── */
+.obj-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.obj-btn {
+  background: var(--bg2);
+  border: 0.5px solid var(--orange-border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  color: var(--text);
+  font-family: 'Jost', sans-serif;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.4;
+  transition: background 0.15s, color 0.15s;
+}
+.obj-btn:hover, .obj-btn.active {
+  background: var(--orange-muted);
+  color: var(--orange);
+  border-color: var(--orange);
+}
+.obj-answer {
+  background: var(--bg2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.7;
+  display: none;
+  border-left: 2px solid var(--orange);
+}
+.obj-answer.show { display: block; }
+
+/* ── FOOTER ── */
+.site-footer {
+  padding: 32px 0 0;
+  border-top: 0.5px solid var(--orange-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.footer-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+}
+.footer-note {
+  font-size: 11px;
+  color: var(--text-light);
+  letter-spacing: 0.05em;
+}
+
+/* ── FLAME SVG DECO ── */
+.flame-deco-br {
+  position: fixed;
+  bottom: 0; right: 0;
+  width: 180px;
+  opacity: 0.06;
+  pointer-events: none;
+  z-index: 0;
+}
+.flame-deco-tl {
+  position: fixed;
+  top: 0; left: 0;
+  width: 120px;
+  opacity: 0.05;
+  pointer-events: none;
+  z-index: 0;
+  transform: rotate(180deg);
+}
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- Decorative flames (fixed, subtle) -->
+<svg class="flame-deco-br" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M100 280 C60 240 20 200 30 150 C40 100 80 120 70 80 C60 40 100 0 100 0 C100 0 140 40 130 80 C120 120 160 100 170 150 C180 200 140 240 100 280Z" fill="#E8621A"/>
+  <path d="M100 230 C75 200 55 170 62 135 C70 100 95 115 88 85 C100 60 112 85 105 115 C112 100 135 100 138 135 C145 170 125 200 100 230Z" fill="#F5832A"/>
+</svg>
+<svg class="flame-deco-tl" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M100 280 C60 240 20 200 30 150 C40 100 80 120 70 80 C60 40 100 0 100 0 C100 0 140 40 130 80 C120 120 160 100 170 150 C180 200 140 240 100 280Z" fill="#E8621A"/>
+</svg>
+
+<div class="site-wrap">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Diamond eye -->
+          <path d="M18 4 L32 18 L18 32 L4 18 Z" fill="#3D1F0A" opacity="0.9"/>
+          <!-- Flame -->
+          <path d="M18 26 C14 22 11 18 12 13 C13 8 16 10 15.5 7 C16.5 4 18 2 18 2 C18 2 19.5 4 20.5 7 C20 10 23 8 24 13 C25 18 22 22 18 26Z" fill="#E8621A"/>
+          <path d="M18 22 C15.5 19 14 16 14.5 13 C15 10 17 11.5 16.5 9.5 C17.5 8 18.5 9.5 18 11.5 C18.5 10 21 10 21.5 13 C22 16 20.5 19 18 22Z" fill="#F5C842"/>
+          <!-- Eyes -->
+          <circle cx="15" cy="19" r="1.2" fill="white" opacity="0.8"/>
+          <circle cx="21" cy="19" r="1.2" fill="white" opacity="0.8"/>
+          <circle cx="15.3" cy="19.3" r="0.5" fill="#1A0E07"/>
+          <circle cx="21.3" cy="19.3" r="0.5" fill="#1A0E07"/>
+        </svg>
+      </div>
+      <span class="logo-text">SIRENы</span>
+    </div>
+    <span class="header-label">Скрипт встречи</span>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <svg class="hero-flame" width="140" height="200" viewBox="0 0 200 280" fill="none">
+      <path d="M100 280 C60 240 20 200 30 150 C40 100 80 120 70 80 C60 40 100 0 100 0 C100 0 140 40 130 80 C120 120 160 100 170 150 C180 200 140 240 100 280Z" fill="#E8621A"/>
+      <path d="M100 230 C75 200 55 170 62 135 C70 100 95 115 88 85 C100 60 112 85 105 115 C112 100 135 100 138 135 C145 170 125 200 100 230Z" fill="#F5832A"/>
+    </svg>
+    <div class="hero-eyebrow">✦ Корпусная мебель · Авито</div>
+    <h1 class="hero-title">Скрипт обзвона<br>и продающей <span>встречи</span></h1>
+    <p class="hero-sub">Разберём текущую ситуацию, покажем как реально работает Авито и дадим прогноз по заявкам и бюджету.</p>
+  </section>
+
+  <!-- ═══════════════ ЧАСТЬ 1 — ЗВОНОК ═══════════════ -->
+  <div class="phase reveal">
+    <div class="phase-line"></div>
+    <span class="phase-text">🔥 Часть 1 — обзвон заявки</span>
+    <div class="phase-line"></div>
+  </div>
+
+  <!-- 01 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">01</span>
+      <span class="block-title">Приветствие + назначение встречи</span>
+      <span class="tag tag-call">Звонок</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <p class="bb-p"><strong>Цель:</strong> представиться, назвать повод, назначить разбор не позже 2 дней. Встреча — это и есть продукт этого звонка.</p>
+      <div class="sl">
+        <div class="sl-who">Менеджер</div>
+        <div class="sl-text">Добрый день, [Имя]! Меня зовут [Имя], мы с вами списывались на Авито по поводу привлечения клиентов для [ниша]. Оставили контакты — сейчас удобно пару минут пообщаться? Дам комментарий по вашему аккаунту.</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">После «да» — уточнить имя</div>
+        <div class="sl-text">А как к вам обращаться? У меня записано [Имя] — верно?</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Назначение встречи</div>
+        <div class="sl-text">Смотрите, хочу показать вам конкретно — где сейчас теряются клиенты в вашем аккаунте и что можно сделать. Займёт 20–30 минут онлайн. Удобно завтра в [время] или послезавтра в [время]?</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">До встречи — просим ссылку</div>
+        <div class="sl-text">И ещё — скиньте мне, пожалуйста, ссылку на ваш профиль Авито. Посмотрю заранее, и на встрече сразу покажу вашу выдачу — как вас видит клиент, когда ищет мебель в вашем городе.</div>
+      </div>
+      <div class="tip"><p>Ссылку берём до встречи — чтобы на разборе открыть Авито, листать выдачу вместе и показать: его нет, а конкуренты — вот они. Это работает лучше любых слов.</p></div>
+    </div>
+  </div>
+
+  <!-- 02 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">02</span>
+      <span class="block-title">Быстрая квалификация на звонке</span>
+      <span class="tag tag-call">Звонок</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <p class="bb-p"><strong>Цель:</strong> понять нишу, город, ситуацию. Слушаем — не грузим техникой. Кто говорит, тот и платит.</p>
+      <div class="sl">
+        <div class="sl-who">Менеджер</div>
+        <div class="sl-text">Скажите коротко — по какому городу работаете? Что делаете — только кухни или всю корпусную: шкафы, гардеробные, рабочие зоны? И откуда сейчас идут заявки — есть что-то или совсем мало?</div>
+      </div>
+      <div class="tip"><p>Больше не спрашиваем — детали на встрече. Если затягивает разговор: «Это как раз покажу на встрече, там будет нагляднее».</p></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ЧАСТЬ 2 — ВСТРЕЧА ═══════════════ -->
+  <div class="phase reveal">
+    <div class="phase-line"></div>
+    <span class="phase-text">🔥 Часть 2 — продающая встреча</span>
+    <div class="phase-line"></div>
+  </div>
+
+  <!-- 03 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">03</span>
+      <span class="block-title">Открытие — продать себя как специалиста</span>
+      <span class="tag tag-meet">Встреча</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <p class="bb-p"><strong>Цель:</strong> задать статус. Рассказываем кейсы как истории с деталями — не перечисляем регалии списком.</p>
+      <div class="sl">
+        <div class="sl-who">Менеджер</div>
+        <div class="sl-text">Рад(а) вас видеть. Коротко о себе: я работаю исключительно с производителями корпусной мебели — кухни, шкафы, гардеробные. Только эта ниша, ничего больше. Запустила больше 60 компаний по всей России. У меня реально глубокая специализация — понимаю эту нишу изнутри.</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Кейсы — как истории с деталями</div>
+        <div class="sl-text">Вот, например, Краснодар. Клиент пришёл: стандартный аккаунт, 8 объявлений, всё кухни с одинаковыми фотками. Перестроили структуру, добавили категорию услуг, запустили 150+ объявлений по разным позициям. Через месяц — <strong>190 обращений при бюджете 100 000 руб., оборот до 4 млн.</strong> Или Владимир — 135 заявок, 2–3 млн в регионе с населением 350 тысяч. В Белгороде девочки стали прямо в салоне обрабатывать Авито — потому что заявок стало слишком много и сами не справлялись.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">04</span>
+      <span class="block-title">Анонс структуры + план встречи</span>
+      <span class="tag tag-meet">Встреча</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <div class="sl">
+        <div class="sl-who">Менеджер</div>
+        <div class="sl-text">У нас есть структура разбора — пройдём по ней. Сначала посмотрим вашу текущую ситуацию: как вас видят клиенты в выдаче. Потом разберём, к чему хотите прийти. И в конце покажу конкретно, как это сделать. Хорошо?</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">05</span>
+      <span class="block-title">Точка А — показываем выдачу прямо на встрече</span>
+      <span class="tag tag-meet">Встреча</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <p class="bb-p"><strong>Цель:</strong> не рассказывать — показывать. Открываем Авито, вводим запрос по его городу, листаем вместе. Клиент сам видит, что его нет.</p>
+      <div class="sl">
+        <div class="sl-who">Менеджер (открываем демонстрацию экрана)</div>
+        <div class="sl-text">Давайте прямо сейчас посмотрим, как вас находят клиенты — точнее, как не находят. Вот я ввожу «кухня на заказ [город]»... Смотрите — первая страница. Узнаёте кого-нибудь из конкурентов? А вас здесь есть? Листаем дальше... Вот вы — на [N]-й странице. Это значит: человек, который сейчас ищет кухню, до вас просто не доберётся — он уже позвонил 3–5 компаниям до этого.</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Дополнительные вопросы</div>
+        <div class="sl-text">С Авито вообще работали раньше? Откуда в основном приходят обращения? С отзывами как — есть что-то или совсем мало?</div>
+      </div>
+      <div class="tip"><p>Наглядная демонстрация «вас нет в выдаче» работает лучше любого объяснения. Клиент сам делает вывод — не мы его убеждаем.</p></div>
+    </div>
+  </div>
+
+  <!-- 06 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">06</span>
+      <span class="block-title">Почему Авито + что сейчас не работает</span>
+      <span class="tag tag-meet">Встреча</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <div class="sl">
+        <div class="sl-who">Менеджер</div>
+        <div class="sl-text">У мебельщиков не так много вариантов онлайн-трафика: <strong>Авито, Яндекс Директ, таргет ВКонтакте</strong> и партнёрки с дизайнерами или ремонтниками. Авито — самый быстрый старт и самая дешёвая заявка на старте. Директ дороже, но горячий трафик. ВК — только если есть видеоконтент. Поэтому Авито — точка входа.</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Что ломает результат сейчас</div>
+        <div class="sl-text">Раньше работал массовый постинг — 3–5 тысяч объявлений, лиды шли почти без бюджета. Сейчас Авито видит дубли — профиль уходит в теневой бан, его не показывают. Плюс скоро введут адреса для бизнеса — больше 5 адресов выставить будет нельзя. Вся старая механика мертва. Кто не перестроился — теряет позиции каждую неделю.</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Про качество трафика</div>
+        <div class="sl-text">Если объявление на 20-й странице — к вам приходит человек, который уже обзвонил конкурентов и ищет подешевле. Это не ваш клиент. На 1–3-й странице — он только начинает искать, выбирает среди 2–3 компаний. Вот разница в качестве заявки.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">07</span>
+      <span class="block-title">Точка Б + декомпозиция воронки</span>
+      <span class="tag tag-meet">Встреча</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <div class="sl">
+        <div class="sl-who">Менеджер</div>
+        <div class="sl-text">А к чему хотите прийти? Если всё работает хорошо — какой оборот в месяц был бы нормальным результатом для вас?</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Спросить про конверсии</div>
+        <div class="sl-text">Вы знаете свои конверсии? Сколько из обращений доходит до замера, сколько из замеров — до сделки? Если знаете — посчитаем точно по вашим цифрам. Если нет — у меня есть средние по рынку, прикинем ориентировочно.</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Пример декомпозиции (средние по рынку)</div>
+        <div class="sl-text">Допустим, хотите 2 млн оборота. Средний чек кухни у вас — [сумма]. Нужно [N] продаж. Конверсия из замера в сделку в мебели — 40–50%, значит нужно [M] замеров. Конверсия из обращения в замер — 25–35%, нужно <strong>[K] заявок в месяц</strong>. Вот ваша конкретная цель — не «больше рекламы», а чёткое число заявок.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 08 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">08</span>
+      <span class="block-title">Что мы делаем — объём и сложность работы</span>
+      <span class="tag tag-meet">Встреча</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <p class="bb-p"><strong>Цель:</strong> у клиента должно возникнуть ощущение — «я с этим один точно не справлюсь». Показываем реальный масштаб ежедневной работы.</p>
+      <div class="sl">
+        <div class="sl-who">Масштаб запуска</div>
+        <div class="sl-text">Первые 4 дня — самый плотный старт: 150–180 объявлений. Каждое — уникальное, без повторений. У меня база <strong>60 000+ фотографий</strong> по всем позициям. Под каждый аккаунт выделяется 2000 фото — они не пересекаются между клиентами и городами. Плюс 100+ разных текстов — Авито режет дубли и в текстах тоже.</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Две категории одновременно</div>
+        <div class="sl-text"><strong>Товарная:</strong> 150–200 объявлений, кухни 60%, шкафы 30%, остальное — ванная, ТВ-зоны, детские. <strong>Категория услуг:</strong> всего 2 объявления на город, но дают непропорционально много трафика. Одно объявление через услуги в Краснодаре — 60 обращений в месяц по 150–200 руб. за контакт.</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Системная работа каждый день</div>
+        <div class="sl-text">Ежедневно — 2–3 новых объявления. В конце месяца — чистка неликвида: убираем всё, что не дало просмотров. На рабочие объявления — рекламный бюджет. Контроль позиций по каждому. Разборы переписок с клиентами. Шаблоны коммуникации: от первого касания до закрытия на замер.</div>
+      </div>
+      <div class="tip"><p>Мы ничего не придумываем — эта связка уже работает в десятках городов. Просто берём то, что доказало результат, и переносим к вам.</p></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ПАКЕТЫ ═══════════════ -->
+  <div class="phase reveal">
+    <div class="phase-line"></div>
+    <span class="phase-text">🔥 Часть 3 — стоимость и пакеты</span>
+    <div class="phase-line"></div>
+  </div>
+
+  <!-- 09 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">09</span>
+      <span class="block-title">Три пакета работы</span>
+      <span class="tag tag-pkg">Пакеты</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <p class="bb-p">Небольшая разница между первым и вторым — психологически толкает на второй. Третий — отдельный разговор про партнёрство.</p>
+
+      <div class="pkg-grid">
+
+        <div class="pkg">
+          <div class="flame-deco-br">🔥</div>
+          <div class="pkg-badge pb-start">Старт</div>
+          <div class="pkg-name">Авито — запуск и ведение</div>
+          <div class="pkg-price"><strong>45 000 ₽</strong> / мес + рекламный бюджет от 15–20 000 ₽</div>
+          <div class="pkg-desc">Полный запуск аккаунта: 150–180 объявлений в первые 4 дня, ежедневное ведение, чистка неликвида, работа с категорией услуг, шаблоны переписки, еженедельные разборы заявок.<br><br><strong>Смысл:</strong> пощупать площадку и понять — работает ли Авито для вашего города и ниши, стоит ли дальше инвестировать. Принять решение, имея реальные цифры.</div>
+        </div>
+
+        <div class="pkg featured">
+          <div class="flame-deco-br">🔥</div>
+          <div class="pkg-badge pb-mid">Рекомендуем</div>
+          <div class="pkg-name">Авито + разбор заявок</div>
+          <div class="pkg-price"><strong>55 000 ₽</strong> / мес + рекламный бюджет</div>
+          <div class="pkg-desc">Всё из «Старта» + лично разбираю ваши переписки: где теряются заявки, конкретная обратная связь. Формируем финальные шаблоны под вашу специфику.<br><br><strong>Смысл:</strong> часто рост оборота в 2 раза — не от увеличения заявок, а от того, что перестают их терять. В Москве на одинаковом объёме заявок оборот вырос с 10 до 20 млн за месяц — только за счёт работы с обработкой.</div>
+        </div>
+
+        <div class="pkg">
+          <div class="flame-deco-br">🔥</div>
+          <div class="pkg-badge pb-vip">Партнёрство</div>
+          <div class="pkg-name">Комплексный маркетинг</div>
+          <div class="pkg-price"><strong>40 000 ₽ фикс + 10% от оборота</strong><br><small style="color:var(--text-light);font-size:11px">Авито + обработка заявок + таргет ВК + SMM</small></div>
+          <div class="pkg-desc">Забираем всю маркетинговую часть целиком. Работаем поэтапно: сначала Авито, потом обработка и таргет.<br><br><strong>В чём принципиальная разница:</strong> каждый подрядчик обычно защищает свой канал — авитолог говорит «Авито работает», таргетолог — «нужен таргет». Никто не смотрит на всю воронку и не убирает то, что не даёт результата. Я работаю как партнёр — мне выгодно, чтобы у вас было больше продаж.<br><br><strong>Цель:</strong> вывести вас на 5 млн оборота как можно быстрее. Иначе мне просто неинтересно — слишком много вовлечения.<br><br><strong>Один вопрос:</strong> есть ли производственная мощность — 20–30 кухонь/шкафов в месяц? Заявки будут, нужно успевать.</div>
+        </div>
+
+      </div>
+
+      <div class="sl" style="margin-top:12px">
+        <div class="sl-who">Про выбор пакета</div>
+        <div class="sl-text">Честно? Лично вам я рекомендую сразу комплексный — там не надо обрабатывать заявки самому и мы работаем на общий результат. Но мне сначала нужно проверить вас как партнёра — поэтому сейчас предлагаю начать с первого пакета. Убедимся, что процессы выстроены, и перейдём на партнёрский формат.</div>
+      </div>
+
+      <div class="sl" style="margin-top:8px; border-left: 2px solid var(--orange);">
+        <div class="sl-who">🎁 Бонус при оплате в течение 2 дней</div>
+        <div class="sl-text">Дарю профессиональную фотосессию в вашем городе. Фотограф приедет на объект или в салон, снимет ваши работы — это контент для Авито, ВКонтакте, везде. Не просто «подарок» — реальная ценность, которую иначе нужно заказывать отдельно.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">10</span>
+      <span class="block-title">Закрытие + работа с «хочу подумать»</span>
+      <span class="tag tag-meet">Встреча</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <div class="sl">
+        <div class="sl-who">Закрытие</div>
+        <div class="sl-text">Буду рада поработать вместе. Сейчас я набираю 3–4 новых клиента в мебели — после этого место закрывается, поднимаю стоимость. Если хотите зафиксировать текущие условия — лучше решить сейчас.</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Если «хочу подумать»</div>
+        <div class="sl-text">Всё понимаю, без вопросов. Тогда так: скину вам сейчас КП в Telegram. Вы посмотрите спокойно. Я наберу завтра в [точное время] — удобно? Хорошо, записала. Поставьте напоминание.</div>
+      </div>
+      <div class="sl">
+        <div class="sl-who">Упущенная прибыль — если мнётся</div>
+        <div class="sl-text">Каждый месяц без системной работы — это те [K] заявок, которые уходят к конкурентам. При вашем чеке и конверсии — это [сумма] оборота. За 3 месяца промедления — [сумма × 3]. Не давлю — просто чтобы решение было осознанным.</div>
+      </div>
+      <div class="tip"><p>Назначаем точную дату и время — не «в районе вечера». Называем конкретно и спрашиваем подтверждение.</p></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ВОЗРАЖЕНИЯ ═══════════════ -->
+  <div class="phase reveal">
+    <div class="phase-line"></div>
+    <span class="phase-text">🔥 Часть 4 — возражения</span>
+    <div class="phase-line"></div>
+  </div>
+
+  <!-- 11 -->
+  <div class="block reveal">
+    <div class="block-head" onclick="tog(this)">
+      <span class="step-num">11</span>
+      <span class="block-title">Отработка возражений</span>
+      <span class="tag tag-obj">Возражения</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="block-body">
+      <p class="bb-p">Возражение — это не отказ. Это вопрос, на который пока нет ответа.</p>
+      <div class="obj-grid">
+        <button class="obj-btn" onclick="obj(this,'oj1')">Давайте через месяц</button>
+        <button class="obj-btn" onclick="obj(this,'oj2')">Клиентов хватает</button>
+        <button class="obj-btn" onclick="obj(this,'oj3')">Дорого</button>
+        <button class="obj-btn" onclick="obj(this,'oj4')">Сам справлюсь</button>
+        <button class="obj-btn" onclick="obj(this,'oj5')">Уже есть авитолог</button>
+        <button class="obj-btn" onclick="obj(this,'oj6')">Нет гарантий</button>
+      </div>
+      <div id="oj1" class="obj-answer">Понимаю. Но каждая неделя — конкуренты укрепляют позиции на Авито. Площадка работает на накопление: чем раньше начнём, тем быстрее профиль наберёт вес. Плюс сейчас сезон — август–ноябрь, до середины декабря. Самый жирный период для мебели. Если стартуем через месяц — потеряем лучшие недели. Давайте подготовлю всё сейчас и стартуем в удобную вам дату.</div>
+      <div id="oj2" class="obj-answer">Отлично — значит у вас хорошая репутация. Именно поэтому важно закрепить результат: конкуренты постепенно перехватывают часть потока. Авито накапливает эффект — он остаётся с вами. Покажу, как выглядят компании с «полной записью», которые после нашей работы нанимали второго замерщика.</div>
+      <div id="oj3" class="obj-answer">Давайте посчитаем. Нам нужно [K] заявок, чтобы выйти на вашу цель. Стоимость заявки с Авито — в среднем 150–300 руб. Наша работа стоит 45 000 — это окупается с 1–2 продаж. При вашем чеке — это буквально первые две недели. Остальное — чистая прибыль сверху. Вопрос не «дорого ли» — вопрос «когда окупится».</div>
+      <div id="oj4" class="obj-answer">Многие пробуют — некоторые справляются. Один вопрос: есть ли у вас 3–4 часа в день на ежедневную выкладку, мониторинг позиций, чистку, написание 100+ уникальных текстов и база 2000 фотографий? Если есть — пробуйте. Если нет — это не вопрос умения, это вопрос времени. Я делаю это каждый день для 5–7 компаний, система выработана за 5 лет. С нуля займёт в разы дольше.</div>
+      <div id="oj5" class="obj-answer">Понимаю. Можете показать — что конкретно делается, сколько объявлений, на каких позициях стоите? Часто авитологи проходят курс и не разбираются в специфике мебели: не знают разницы между заказной и модульной, не понимают, почему инфографика работает только в услугах, а в товарах режет охват. Если видите результат — отлично. Если нет — давайте разберём, где проблема.</div>
+      <div id="oj6" class="obj-answer">Гарантии в рекламе — скользкая тема. Любой, кто даёт 100% гарантию заявок, либо не понимает рынок, либо лукавит. Вот что могу сказать реально: у меня не было ни одного случая в регионах без результата. В Москве была ситуация — сложный премиум-сегмент, чек 700 000+, первый месяц не пошёл. Я продлила работу бесплатно. В регионах такого не случалось. И у вас есть 3 месяца, чтобы реально оценить, а не по одной неделе.</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer reveal">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg viewBox="0 0 36 36" fill="none" width="28" height="28">
+          <path d="M18 4 L32 18 L18 32 L4 18 Z" fill="#3D1F0A" opacity="0.7"/>
+          <path d="M18 26 C14 22 11 18 12 13 C13 8 16 10 15.5 7 C16.5 4 18 2 18 2 C18 2 19.5 4 20.5 7 C20 10 23 8 24 13 C25 18 22 22 18 26Z" fill="#E8621A"/>
+          <path d="M18 22 C15.5 19 14 16 14.5 13 C15 10 17 11.5 16.5 9.5 C17.5 8 18.5 9.5 18 11.5 C18.5 10 21 10 21.5 13 C22 16 20.5 19 18 22Z" fill="#F5C842"/>
+          <circle cx="15" cy="19" r="1.2" fill="white" opacity="0.8"/>
+          <circle cx="21" cy="19" r="1.2" fill="white" opacity="0.8"/>
+          <circle cx="15.3" cy="19.3" r="0.5" fill="#1A0E07"/>
+          <circle cx="21.3" cy="19.3" r="0.5" fill="#1A0E07"/>
+        </svg>
+      </div>
+      <span class="footer-logo">SIRENы</span>
+    </div>
+    <span class="footer-note">Скрипт встречи · Корпусная мебель · Авито</span>
+  </footer>
+
+</div>
+
+<script>
+function tog(h) {
+  const b = h.nextElementSibling;
+  const c = h.querySelector('.chevron');
+  const open = b.classList.contains('open');
+  b.classList.toggle('open', !open);
+  c.classList.toggle('open', !open);
+}
+
+function obj(btn, id) {
+  document.querySelectorAll('.obj-answer').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.obj-btn').forEach(e => e.classList.remove('active'));
+  document.getElementById(id).classList.add('show');
+  btn.classList.add('active');
+}
+
+// Scroll reveal
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
